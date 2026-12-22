@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://heylinyu.dev/sitemap.xml
