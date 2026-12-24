@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>把桌宠开源了：阳飙，一只住在 Windows 桌面上的灰白翼狐 · 凌宇的小站</title>
+  <meta name="description" content="透明置顶、能拖能甩、会自己走动和碎碎念的 Electron 桌宠，从 dsh-pet 分叉成独立应用，MIT 开源。">
+  <meta name="author" content="凌宇">
+  <meta name="theme-color" content="#0a0505">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ly-theme");
+        if (t === "light" || t === "dark") {
+          document.documentElement.dataset.theme = t;
+        } else {
+          document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="boot" id="boot" aria-hidden="true">
+    <div class="boot-inner">
+      <div class="boot-badge"><img src="/assets/img/logo.png" alt="" width="84" height="84"></div>
+      <div class="boot-name">LINYU<b>.</b>DEV</div>
+      <div class="boot-bar"><i></i></div>
+      <div class="boot-tip">LOADING MODULES...</div>
+    </div>
+  </div>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="主导航">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"><img src="/assets/img/logo.png" alt="" width="28" height="28"></span>
+        <span class="brand-text">
+          <span class="brand-name">凌宇的小站</span>
+          <span class="brand-sub">LINYU@HEYLINYU:~$</span>
+        </span>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="/">首页</a>
+        <a class="nav-link" href="/archives/">归档</a>
+        <a class="nav-link" href="/tags/">标签</a>
+        <a class="nav-link" href="/log/">通联日志</a>
+        <a class="nav-link" href="/about/">关于</a>
+      </div>
+      <div class="nav-actions">
+        <button class="icon-btn search-btn" type="button" aria-label="搜索文章 (Ctrl+K)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        </button>
+        <button class="icon-btn theme-btn" type="button" aria-label="切换主题">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <div class="page">
+    <div class="container">
+      <div class="post-layout">
+        <main class="main" id="main">
+          <div>
+            <a class="back-link" href="/">
+              <img src="/assets/img/logo.png" alt="" width="14" height="14">
+              BACK TO INDEX
+            </a>
+
+            <header class="article-head glass reveal">
+              <div class="post-meta">
+                <span>2026-12-24</span><span class="dot">·</span>
+                <span class="tag">Electron</span><span class="dot">·</span>
+                <span class="tag">桌宠</span><span class="dot">·</span>
+                <span class="tag">开源</span>
+                <span class="dot">·</span>
+                <span>1,547 字 / 6 分钟</span>
+              </div>
+              <h1>把桌宠开源了：阳飙，一只住在 Windows 桌面上的灰白翼狐</h1>
+              <div class="article-tags">
+                <span class="tag-pill">Electron</span>
+                <span class="tag-pill">桌宠</span>
+                <span class="tag-pill">开源</span>
+              </div>
+            </header>
+
+            <article class="article-body glass prose reveal">
+              <p>今年 11 月我写了一只桌宠，叫<strong>阳飙</strong>。它是只灰白翼狐，住在 Windows 桌面上：透明置顶的小窗，可以拎起来甩出去，会自己走动、歪头打盹，闲下来还会碎碎念一句。今天把它开源了：<strong>li461/linyu-pet</strong>，MIT 协议。</p>
+              <p>阳飙从 dsh-pet 分叉而来，把对 DeepSeek Harness 的依赖全部去掉了——没有宿主、没有插件系统、没有网络请求，解压双击 <code>yangbiao.exe</code> 就能跑。</p>
+              <h2 id="sec-1">它都能做什么</h2>
+              <ul><li><strong>透明置顶</strong>：无边框、无阴影、跳过任务栏；只有宠物那块有内容，四周透明区点击穿透，不挡下层应用</li><li><strong>拖拽抛掷</strong>：按住拖走，松手按速度甩出去，带重力、地面摩擦和边缘反弹，还能拖到另一块屏</li><li><strong>点击回应</strong>：单击随机抽一个反应——开心跃动、害羞惊讶、元气挥手</li><li><strong>自己走动</strong>：每 40~120 秒掷一次骰子：待机、转头张望、挪一段路、做个小动作</li><li><strong>小动作</strong>：原地小憩沉眠、超大伸懒腰、悠闲哼歌</li><li><strong>碎碎念</strong>：每 3~8 分钟从台词池抽一句，弹气泡 + 说话动画，台词池写在配置里，随便加</li><li><strong>右键菜单</strong>：说句话、回到初始位置、重载配置，还有全部动画点播</li><li><strong>多显示器</strong>：跨屏拖拽、跨屏漫游、跨屏抛掷；拔插显示器或改分辨率会自动重算边界</li><li><strong>托盘</strong>：显示隐藏、四档大小、固定不动、开机自启、重载配置、打开配置文件、退出</li></ul>
+              <h2 id="sec-2">三只兽：阳飙、凌宇、云逸</h2>
+              <p>配置默认带两只：<strong>阳飙</strong>在右下角（420 宽），<strong>凌宇</strong>在左下角（320 宽、固定不动）。长得完全不一样的角色走 <code>cast</code> 分组：每组一套自己的动画素材目录和自己的动画池，素材地址就是 <code>/thumb/&lt;组名&gt;/&lt;动画名&gt;.webm</code>。换角色 = 换几个 webm 文件，不用改代码。</p>
+              <h2 id="sec-3">是怎么做出来的</h2>
+              <h3 id="sec-4">一个单进程 Electron 应用</h3>
+              <p>底层是 Electron 33。主进程 <code>app/main.js</code> 负责定名、用户目录、单实例、托盘和启动顺序；<code>app/dpi.js</code> 在 ready 之前把主屏缩放算好；<code>app/helper/</code> 是窗口层——每只宠物一个透明置顶小窗，逐帧跟随、点击穿透、多屏几何和 DPI 补偿都在这里；<code>sprite.js</code> 是宠物本体：动画状态机、物理、拖拽、气泡和右键菜单。</p>
+              <pre><code>yangbiao.exe（Electron 主进程）
+├─ app/main.js      入口：定名、用户目录、单实例、托盘、启动顺序
+├─ app/dpi.js       主屏缩放决策
+├─ app/host.js      本地宿主：127.0.0.1 上的 HTTP 服务
+├─ app/settings.js  %APPDATA%\yangbiao\ 下配置状态的读写
+├─ app/tray.js      托盘菜单
+└─ app/helper/      窗口层（每只宠物一个透明置顶小窗）</code></pre>
+              <h3 id="sec-5">为什么还要一个本地宿主</h3>
+              <p>分叉之后，渲染端需要的三条通道——配置、素材、状态——原本由 DSH 的 WebServer 提供。独立版里我写了 <code>app/host.js</code>：在 <code>127.0.0.1</code> 起一个只给本机用的小 HTTP 服务，提供 <code>/config</code>、<code>/state</code>、<code>/thumb</code>、<code>/font</code>、<code>/pic</code>（视频支持 Range），以及 <code>/whisper</code>、<code>/anim</code>、<code>/reload</code>、<code>/health</code> 几个动作口。</p>
+              <p>数据流很短：主进程起宿主，把宠物清单通过环境变量交给窗口层，窗口层建窗，渲染端 <code>fetch /config</code> 建 sprite，然后每秒轮询 <code>/state</code>——只有状态变了的叶子才重新渲染。</p>
+              <h3 id="sec-6">动画素材：VP9 + alpha</h3>
+              <p>自带的 11 段动画全部是 640×360、VP9 编码带 alpha 通道的 webm，10 秒循环；脚底统一落在 y≈306、角色高度统一 234px，所以换动画不会跳尺寸。</p>
+              <p>绿幕素材不能直接丢给 ffmpeg 转，仓库里带了一条处理管线 <code>tools/anim/v7.js</code>：</p>
+              <pre><code>node tools/anim/v7.js &lt;绿幕源视频.mp4&gt; assets/animation/&lt;动画名&gt;.webm</code></pre>
+              <p>它做的事是：绿度标定抠像 → 取最大连通域（去掉水印和杂点）→ 三帧时间中值（压掉边缘闪烁）→ 按躯干中线做水平去漂移（不是按脚底，尾巴会骗过脚底估计）→ 亚像素合成 → 编码。中间会打印漂移幅度，用来判断这段素材稳不稳。已有视频要转成透明格式，命令是：</p>
+              <pre><code>ffmpeg -i in.mov -c:v libvpx-vp9 -pix_fmt yuva420p -b:v 0 -crf 32 -an out.webm</code></pre>
+              <h3 id="sec-7">音效是现场合成的</h3>
+              <p>所有音效都是 WebAudio 现场生成的短音，最长 190 毫秒——没有音频文件，不占体积也不联网。点击回应是两声「啾」，碎碎念是柔和的气音，甩出去落地是一声闷响，强度随冲击速度变化。</p>
+              <h2 id="sec-8">配置与功能开关</h2>
+              <p>配置文件是 JSONC（可以写 <code>//</code> 注释），放在 <code>%APPDATA%\yangbiao\yangbiao.config.jsonc</code>，改完右键「重载配置」立刻生效。首次启动还会生成 <code>state.json</code> 和 <code>app.log</code>：前者记位置、开关，后者是排查问题的第一现场——「双击没反应」先看它。</p>
+              <p>功能开关有六项，各自独立、也按宠物分开：自动碎碎念、音效、点击回应、主动走动、可拖拽、记住位置。于是完全可以让阳飙到处走、会说话，凌宇安静站着、不吭声。开关只能收紧不能放宽，改哪只就进哪只的菜单。</p>
+              <h2 id="sec-9">下载与源码</h2>
+              <ul><li>仓库：<a href="https://github.com/li461/linyu-pet">github.com/li461/linyu-pet</a></li><li>直接玩：解压 <code>yangbiao-win32-x64.zip</code>，双击 <code>yangbiao.exe</code>（记得整文件夹一起搬，别单独拖 exe）</li><li>从源码跑：<code>npm install</code>，然后 <code>npm start</code> 开发运行，<code>npm run pack</code> 打包</li></ul>
+              <h2 id="sec-10">已知边界</h2>
+              <ul><li><strong>没有余额、对话和系统通知</strong>：这三样绑的是 DSH 的凭证、模型和会话，独立版有意不做，菜单里也不会留点不开的死项</li><li><strong>凌宇目前只有两段素材</strong>：待机呼吸和点击开心跃动，所以它不走动、没有被拎起来的姿势；补齐剩下几段丢进 <code>assets/animation-lingyu/</code>，再把名字加进 <code>cast.lingyu.animations</code> 就行</li><li><strong>改宠物数量要重启应用</strong>：托盘里的「重载配置」重载的是页面，窗口是启动时按清单建的</li><li><strong>首次启动要等几秒</strong>：exe 是 286MB 的未签名程序，Windows 实时防护会扫一遍，冷启动 5~10 秒（开发态只要 0.6 秒）；给杀软加一条排除项，或签名后分发，都能压回 1 秒内</li></ul>
+              <h2 id="sec-11">来源与许可</h2>
+              <p>上游是 <a href="https://github.com/PC2005-cloud/dsh-pet">dsh-pet</a>（MIT，Copyright © 2026 PC2005-cloud）。本仓库复用了上游的桌面窗口层、共享纯逻辑与动画素材，重写了宿主半侧（<code>host.js</code>、<code>main.js</code>、<code>tray.js</code>、<code>dpi.js</code>），并去掉了对 DSH 的全部依赖。角色形象「阳飙」和 11 段动画是定制素材。本项目同样以 MIT 发布。</p>
+            </article>
+
+            <footer class="article-foot glass reveal">
+              <span>本文作者：凌宇 · 转载请注明出处</span>
+              <span><a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></span>
+            </footer>
+
+            <nav class="post-nav" aria-label="文章导航">
+              <a class="post-nav-card glass prev" href="/post/my-radio.html"><span class="dir">← 上一篇</span><span class="t">我的电台：BG0FZB 与泉盛 UV-K6</span></a>
+              <a class="post-nav-card glass next" href="/post/hello-world.html"><span class="dir">下一篇 →</span><span class="t">Hello World</span></a>
+            </nav>
+          </div>
+
+          <footer class="footer">
+            <span>© 2026 凌宇 · 内容以 CC BY-NC-SA 4.0 共享</span>
+            <span>
+              <a href="/rss.xml">RSS</a><span class="sep">/</span>
+              <a href="https://github.com/li461" target="_blank" rel="noopener">GitHub</a><span class="sep">/</span>
+              <a href="/about/">关于</a>
+            </span>
+          </footer>
+        </main>
+
+        <aside class="toc glass" aria-label="文章目录">
+          <div class="toc-title">ON THIS PAGE / 目录</div>
+          <nav id="toc-list"></nav>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <nav class="dock" aria-label="移动端导航">
+    <a href="/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+      首页
+    </a>
+    <a class="active" href="/archives/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4"/></svg>
+      归档
+    </a>
+    <a href="/tags/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a.9.9 0 0 1 0 1.3z"/><circle cx="7.5" cy="8.5" r="1.4"/></svg>
+      标签
+    </a>
+    <a class="" href="/log/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></svg>
+      日志
+    </a>
+    <a href="/about/">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+      关于
+    </a>
+  </nav>
+
+  <div class="search-modal" id="search-modal" role="dialog" aria-modal="true" aria-label="搜索文章" aria-hidden="true">
+    <div class="search-panel">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="search-input" type="text" placeholder="搜索文章标题、摘要或标签…" autocomplete="off" spellcheck="false">
+        <kbd>ESC</kbd>
+      </div>
+      <div class="search-results" id="search-results"></div>
+    </div>
+  </div>
+
+  <script src="/assets/js/main.js"></script>
+</body>
+</html>

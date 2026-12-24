@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>凌宇的小站</title>
+    <link>https://heylinyu.dev/</link>
+    <description>凌宇的个人博客：Linux 折腾笔记、技术记录与生活片段。</description>
+    <language>zh-CN</language>
+    <lastBuildDate>Fri, 25 Dec 2026 00:10:00 +0800</lastBuildDate>
+    <item>
+      <title>我的电台：BG0FZB 与泉盛 UV-K6</title>
+      <link>https://heylinyu.dev/post/my-radio.html</link>
+      <guid>https://heylinyu.dev/post/my-radio.html</guid>
+      <pubDate>Fri, 25 Dec 2026 00:10:00 +0800</pubDate>
+      <description>呼号 BG0FZB 的第一篇电台笔记：泉盛 UV-K6 手台、原装天线、5 瓦功率，以及为什么先把手里的设备用明白。</description>
+    </item>
+    <item>
+      <title>把桌宠开源了：阳飙，一只住在 Windows 桌面上的灰白翼狐</title>
+      <link>https://heylinyu.dev/post/linyu-pet.html</link>
+      <guid>https://heylinyu.dev/post/linyu-pet.html</guid>
+      <pubDate>Thu, 24 Dec 2026 23:50:00 +0800</pubDate>
+      <description>透明置顶、能拖能甩、会自己走动和碎碎念的 Electron 桌宠，从 dsh-pet 分叉成独立应用，MIT 开源。</description>
+    </item>
+    <item>
+      <title>Hello World</title>
+      <link>https://heylinyu.dev/post/hello-world.html</link>
+      <guid>https://heylinyu.dev/post/hello-world.html</guid>
+      <pubDate>Sun, 15 Jan 2023 11:00:00 +0800</pubDate>
+      <description>Hexo 自带的第一篇文章，留着当作这个站点的起点纪念。</description>
+    </item>
+    <item>
+      <title>ArchLinux 安装教程 2023 版</title>
+      <link>https://heylinyu.dev/post/archlinux-install-2023.html</link>
+      <guid>https://heylinyu.dev/post/archlinux-install-2023.html</guid>
+      <pubDate>Sat, 14 Jan 2023 12:25:12 +0800</pubDate>
+      <description>从烧录镜像、iwd 联网、分区挂载到安装桌面环境，一份面向新手的 Arch Linux 安装流程记录。</description>
+    </item>
+  </channel>
+</rss>
