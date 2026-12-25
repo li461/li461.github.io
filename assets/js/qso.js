@@ -158,13 +158,13 @@ ADIF Export from DEMO
         const rst = (r.rstSent || r.rstRcvd) ? `${esc(r.rstSent || "—")} / ${esc(r.rstRcvd || "—")}` : "—";
         const hit = q && r.call.includes(q) ? " hit" : "";
         return `<tr>
-          <td><span class="log-date">${esc(r.date)}</span><span class="log-time">${esc(r.time)} UTC</span></td>
-          <td class="c-call${hit}">${esc(r.call)}</td>
-          <td><span class="c-band">${esc(fmtBand(r.band) || "—")}</span><span class="c-freq">${esc(freq)}</span></td>
-          <td><span class="log-mode">${esc(r.mode)}</span></td>
-          <td class="col-rst">${rst}</td>
-          <td class="col-qsl${r.qsl ? "" : " none"}">${r.qsl ? esc(r.qsl) : "—"}</td>
-          <td class="col-note">${esc(r.note || "—")}</td>
+          <td data-label="UTC"><span class="log-date">${esc(r.date)}</span><span class="log-time">${esc(r.time)} UTC</span></td>
+          <td class="c-call${hit}" data-label="CALL">${esc(r.call)}</td>
+          <td data-label="BAND"><span class="c-band">${esc(fmtBand(r.band) || "—")}</span><span class="c-freq">${esc(freq)}</span></td>
+          <td data-label="MODE"><span class="log-mode">${esc(r.mode)}</span></td>
+          <td class="col-rst" data-label="RST">${rst}</td>
+          <td class="col-qsl${r.qsl ? "" : " none"}" data-label="QSL">${r.qsl ? esc(r.qsl) : "—"}</td>
+          <td class="col-note" data-label="NOTE">${esc(r.note || "—")}</td>
         </tr>`;
       }).join("");
     }
