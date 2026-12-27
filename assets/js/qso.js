@@ -1,8 +1,9 @@
 /* ==========================================================================
-   通联日志：读取同目录下的 qso.adi（ADIF 3.x），实时解析并渲染
+   通联日志：读取同目录下的 BG0FZB.adi（N1MM 默认导出名）或 qso.adi，ADIF 3.x
    - 统计：QSO 总数 / 波段 / 模式 / 最近通联
    - 筛选：波段 + 模式 + 关键词（呼号、网格、QTH、备注）
-   - 找不到 qso.adi 时退回内置示例数据，并在页面顶部标注
+   - NOTE 栏合并 QTH / GRIDSQUARE / COUNTRY / COMMENT / NOTES
+   - 找不到 ADIF 时退回内置示例数据，并在页面顶部标注
    ========================================================================== */
 (function () {
   "use strict";
@@ -10,10 +11,10 @@
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
-  const ADIF_URL = "qso.adi";
+  const ADIF_URLS = ["BG0FZB.adi", "qso.adi"]; // N1MM 导出默认叫 BG0FZB.adi，也兼容旧的 qso.adi
   const MY_CALL = "BG0FZB"; // ADIF 里没有 STATION_CALLSIGN 时用它兜底
 
-  /* 示例日志：仅在 qso.adi 不存在时展示（页面顶部会有“示例数据”提示） */
+  /* 示例日志：仅在找不到 ADIF 文件时展示（页面顶部会有“示例数据”提示） */
   const DEMO_ADIF = `
 ADIF Export from DEMO
 <ADIF_VER:5>3.1.4
@@ -72,7 +73,10 @@ ADIF Export from DEMO
       else if ((rec.QSL_RCVD || "").toUpperCase() === "Y") qsl = "QSL";
       else if ((rec.EQSL_QSL_RCVD || "").toUpperCase() === "Y") qsl = "eQSL";
 
-      const note = [rec.QTH, rec.GRIDSQUARE, rec.COUNTRY].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
+      const note = [rec.QTH, rec.GRIDSQUARE, rec.COUNTRY, rec.COMMENT, rec.NOTES]
+        .filter(Boolean)
+        .filter((v, i, a) => a.indexOf(v) === i)
+        .join(" · ");
 
       out.push({
         ts,
@@ -230,17 +234,16 @@ ADIF Export from DEMO
     bind();
   }
 
-  /* 优先读取真实 ADIF，失败则用示例数据 */
-  fetch(ADIF_URL, { cache: "no-store" })
-    .then((res) => {
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return res.text();
-    })
-    .then((txt) => {
-      const qs = parseAdif(txt);
-      if (!qs.length) throw new Error("EMPTY");
-      return qs;
-    })
-    .then((qs) => start(qs, false))
-    .catch(() => start(parseAdif(DEMO_ADIF), true));
+  /* 优先读取真实 ADIF（依次尝试候选文件名），都失败则用示例数据 */
+  (async function load() {
+    for (const url of ADIF_URLS) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) continue;
+        const qs = parseAdif(await res.text());
+        if (qs.length) { start(qs, false); return; }
+      } catch (e) { /* 试下一个文件 */ }
+    }
+    start(parseAdif(DEMO_ADIF), true);
+  })();
 })();
