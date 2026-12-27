@@ -20,7 +20,7 @@ ADIF Export from DEMO
 <ADIF_VER:5>3.1.4
 <PROGRAMID:4>DEMO
 <EOH>
-<QSO_DATE:8>20260725 <TIME_ON:6>212900 <CALL:6>BG0FHU <BAND:3>40M <MODE:3>FM <FREQ:6>438.500 <RST_SENT:2>59 <RST_RCVD:2>59 <GRIDSQUARE:4>SHKS 8600 <QTH:5>中国-新疆-库尔勒-塔指东路 <STATION_CALLSIGN:6>BG0FZB <LOTW_QSL_RCVD:1>Y <EOE>
+<QSO_DATE:8>20260725 <TIME_ON:6>212925 <CALL:6>BG0FHU <BAND:4>70CM <MODE:2>FM <FREQ:6>438.50 <RST_SENT:2>59 <RST_RCVD:2>59 <QTH:14>中国-新疆-库尔勒-塔指东路 <COMMENT:14>对方设备：SHKS 8600 <STATION_CALLSIGN:6>BG0FZB <LOTW_QSL_RCVD:1>Y <EOE>
 `;
 
   const BAND_ORDER = ["160M", "80M", "60M", "40M", "30M", "20M", "17M", "15M", "12M", "10M", "6M", "2M", "70CM", "23CM"];
@@ -47,7 +47,7 @@ ADIF Export from DEMO
   function parseAdif(text) {
     const out = [];
     const body = text.replace(/<eoh>/i, "\u0000").split("\u0000").pop() || text;
-    const chunks = body.split(/<eoe>/i);
+    const chunks = body.split(/<eoe>|<eor>/i);
     for (const chunk of chunks) {
       const rec = {};
       const re = /<([A-Za-z_]+)(?::(\d+))?(?::[A-Za-z])?>([^<]*)/g;
