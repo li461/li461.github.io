@@ -331,6 +331,7 @@
 
     const play = () => {
       if (reduce.matches || document.hidden || !visible) return;
+      if (document.getElementById("boot")) return; // 开机遮罩还在：由下面的 start() 等遮罩退场后统一起播
       if (!loaded) {
         loaded = true;
         video.src = video.dataset.src;
@@ -358,8 +359,16 @@
     document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
     reduce.addEventListener && reduce.addEventListener("change", () => (reduce.matches ? pause() : play()));
 
-    // 等首屏资源（含开机动画）落定后再取视频，不抢首屏加载
-    const kick = () => setTimeout(play, 250);
+    // 等首屏资源与开机遮罩都落定后再取视频并起播：不抢首屏加载，也让“开屏”动画正好接在开机动画之后
+    const start = () => {
+      const boot = $("#boot");
+      if (boot && document.body.contains(boot)) {
+        setTimeout(start, 120);
+        return;
+      }
+      play();
+    };
+    const kick = () => setTimeout(start, 250);
     if (document.readyState === "complete") kick();
     else window.addEventListener("load", kick, { once: true });
   })();

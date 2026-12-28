@@ -1618,6 +1618,20 @@ body::after {
   aspect-ratio: 1280 / 540;
   background: #07130f url("/assets/video/yangbiao-flight-poster.webp") center / cover no-repeat;
   overflow: hidden;
+  /* 画面调色：压一点亮度与饱和度、暗部偏薄荷，像终端里收到的监控信号，而不是贴在页面上的宣传片 */
+  filter: brightness(0.89) saturate(0.85) contrast(1.04);
+  transition: filter 0.5s ease;
+}
+@media (hover: hover) {
+  .flight:hover .flight-view { filter: brightness(1) saturate(1) contrast(1.03); }
+}
+/* 开屏：视频起播那一刻做一次 CRT 竖向展开 + 过曝回落（接在开机动画之后） */
+.flight.live .flight-view { animation: flight-on 0.9s cubic-bezier(0.2, 0.85, 0.25, 1); }
+@keyframes flight-on {
+  0% { clip-path: inset(47% 0 47% 0); filter: brightness(1.9) saturate(0.4); }
+  40% { clip-path: inset(3% 0 3% 0); filter: brightness(1.22) saturate(0.8); }
+  62% { clip-path: inset(0 0 0 0); filter: brightness(1.08); }
+  100% { clip-path: inset(0 0 0 0); filter: brightness(0.89) saturate(0.85) contrast(1.04); }
 }
 .flight-media {
   position: absolute;
@@ -1631,15 +1645,24 @@ body::after {
   transition: opacity 0.6s ease;
 }
 .flight.live .flight-media { opacity: 1; }
-/* 扫描线 + 暗角 + 上下压暗：让画面长在终端窗口里，而不是一个裸视频 */
+/* 扫描线 + 暗角 + 四周融入终端底色 + 玻璃反光 + 内嵌边框 */
 .flight-fx {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(5, 14, 11, 0.6) 0%, rgba(5, 14, 11, 0) 14%, rgba(5, 14, 11, 0) 84%, rgba(5, 14, 11, 0.66) 100%),
-    radial-gradient(130% 150% at 50% 48%, rgba(5, 14, 11, 0) 52%, rgba(5, 14, 11, 0.5) 100%),
-    repeating-linear-gradient(0deg, rgba(4, 10, 8, 0.2) 0 1px, transparent 1px 3px);
+    linear-gradient(180deg, rgba(5, 14, 11, 0.72) 0%, rgba(5, 14, 11, 0.22) 8%, rgba(5, 14, 11, 0) 20%, rgba(5, 14, 11, 0) 76%, rgba(5, 14, 11, 0.26) 90%, rgba(5, 14, 11, 0.74) 100%),
+    linear-gradient(90deg, rgba(5, 14, 11, 0.5) 0%, rgba(5, 14, 11, 0) 8%, rgba(5, 14, 11, 0) 92%, rgba(5, 14, 11, 0.5) 100%),
+    radial-gradient(125% 145% at 50% 46%, rgba(5, 14, 11, 0) 46%, rgba(5, 14, 11, 0.52) 100%),
+    linear-gradient(rgba(9, 34, 26, 0.12), rgba(9, 34, 26, 0.12)),
+    repeating-linear-gradient(0deg, rgba(4, 10, 8, 0.22) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 0 1px rgba(120, 245, 200, 0.1), inset 0 0 64px rgba(4, 14, 11, 0.55);
+}
+.flight-fx::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(113deg, rgba(200, 255, 236, 0.09) 0%, rgba(200, 255, 236, 0.025) 13%, transparent 25%, transparent 80%, rgba(200, 255, 236, 0.035) 100%);
 }
 .flight-fx::after {
   content: "";
@@ -1653,6 +1676,8 @@ body::after {
 }
 @keyframes flight-sweep {
   from { transform: translateY(0); }
+  to { transform: translateY(500%); }
+}
   to { transform: translateY(500%); }
 }
 .flight-hud {
@@ -1694,6 +1719,8 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .flight-fx::after { display: none; }
   .flight-live i { animation: none; }
+  .flight.live .flight-view { animation: none; }
+  .flight-view { transition: none; }
 }
 
 /* 侧栏菜单激活项左侧红光条已在，再加强搜索框光标闪烁 */
