@@ -303,30 +303,39 @@
     pre.appendChild(btn);
   });
 
-  /* ---------- 7. 首页飞行视窗：懒加载、进出视口暂停、季节 HUD 同步、减少动效降级 ---------- */
+  /* ---------- 7. 首页飞行视窗：懒加载、进出视口暂停、季节频道机架调台、开屏与切台动效 ---------- */
   (function flightPane() {
     const box = $(".flight");
     if (!box) return;
+    const view = $(".flight-view", box);
     const video = $(".flight-media", box);
     if (!video) return;
     const clock = $(".flight-clock", box);
-    const seasonEls = $$(".flight-seasons i", box);
-    // 循环时间轴（秒）→ 第几个季节：0 春 / 1 夏 / 2 秋 / 3 冬，8.95s 起淡回春（全片 9.5s）
-    const MARKS = [0, 3.4, 5.4, 7.9, 8.95];
+    const chs = $$(".flight-rack .ch", box);
+    // 循环时间轴（秒）→ 频道：0 春 / 1 夏 / 2 秋 / 3 冬，8.95s 起淡回春（全片 9.5s）
+    const MARKS = [0, 3.4, 5.3, 7.7, 8.95];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     let loaded = false;
+    let opened = false;
     let visible = true;
-    let seasonIdx = -1;
+    let chIdx = -1;
+    let swTimer = 0;
+
+    const setActive = (idx) => {
+      if (idx === chIdx) return;
+      chIdx = idx;
+      chs.forEach((el, i) => {
+        el.classList.toggle("on", i === idx);
+        el.setAttribute("aria-pressed", i === idx ? "true" : "false");
+      });
+    };
 
     const setHud = (t) => {
       if (clock) clock.textContent = "T+" + Math.min(t, 99.9).toFixed(1).padStart(4, "0");
       let idx = 0;
       for (let i = 0; i < MARKS.length; i++) if (t >= MARKS[i]) idx = i;
       if (idx === MARKS.length - 1) idx = 0;
-      if (idx !== seasonIdx) {
-        seasonIdx = idx;
-        seasonEls.forEach((el, i) => el.classList.toggle("on", i === idx));
-      }
+      setActive(idx);
     };
 
     const play = () => {
@@ -344,8 +353,35 @@
     };
 
     setHud(0);
-    video.addEventListener("playing", () => box.classList.add("live"));
+    video.addEventListener("playing", () => {
+      box.classList.add("live");
+      if (!opened) {
+        opened = true;
+        box.classList.add("opening");
+        setTimeout(() => box.classList.remove("opening"), 1000);
+      }
+    });
     video.addEventListener("timeupdate", () => setHud(video.currentTime || 0));
+
+    // 频道键：点按调到该季节（切台撕裂闪光）；减少动效或视频未加载时只换封面
+    chs.forEach((btn, i) => {
+      btn.addEventListener("click", () => {
+        const t = parseFloat(btn.dataset.seek) || 0;
+        if (!loaded || reduce.matches) {
+          if (view && btn.dataset.poster) view.style.backgroundImage = "url('" + btn.dataset.poster + "')";
+          setHud(t);
+          setActive(i);
+          return;
+        }
+        try { video.currentTime = t; } catch (e) {}
+        play();
+        clearTimeout(swTimer);
+        box.classList.remove("switching");
+        void box.offsetWidth;
+        box.classList.add("switching");
+        swTimer = setTimeout(() => box.classList.remove("switching"), 520);
+      });
+    });
 
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(

@@ -162,14 +162,14 @@
             </span>
           </div>
           </div>
-          <div class="flight" aria-hidden="true">
+          <div class="flight" role="group" aria-label="阳飙 · 四季巡航信号台">
             <div class="flight-bar">
               <span class="flight-live"><i></i>LIVE</span>
-              <span class="flight-cam">cam_01 // yangbiao.flight</span>
-              <span class="flight-seasons"><i>春</i><i>夏</i><i>秋</i><i>冬</i></span>
-              <span class="flight-loop">LOOP 09.5s</span>
+              <span class="flight-cam">sig_01 // yangbiao.flight</span>
+              <span class="flight-switch">SIGNAL ▸ SWITCH</span>
+              <span class="flight-loop">AUTO LOOP 09.5s</span>
             </div>
-            <div class="flight-view">
+            <div class="flight-view" aria-hidden="true">
               <video class="flight-media" muted loop playsinline preload="none" tabindex="-1" disablepictureinpicture
                 poster="/assets/video/yangbiao-flight-poster.webp" data-src="/assets/video/yangbiao-flight.mp4"></video>
               <div class="flight-fx"></div>
@@ -178,6 +178,29 @@
                 <span class="flight-tag ft-bl">阳飙 // 四季巡航<span class="ft-opt"> · ALT 2400m</span></span>
                 <span class="flight-tag ft-br"><b class="flight-clock">T+00.0</b> / 09.5s</span>
               </div>
+            </div>
+            <div class="flight-rack" role="group" aria-label="季节信号切换">
+              <div class="rack-head" aria-hidden="true"><span>SIGNAL</span><span>CH</span></div>
+              <button class="ch on" type="button" data-seek="0.6" data-poster="/assets/video/yangbiao-ch1.webp" aria-pressed="true" aria-label="调到春季信号">
+                <span class="ch-thumb" style="background-image:url('/assets/video/yangbiao-ch1-sm.webp')"></span>
+                <span class="ch-meta"><b>CH.01 春</b><i>SPRING</i><em>00.0–03.4s</em></span>
+                <span class="ch-led"></span>
+              </button>
+              <button class="ch" type="button" data-seek="3.85" data-poster="/assets/video/yangbiao-ch2.webp" aria-pressed="false" aria-label="调到夏季信号">
+                <span class="ch-thumb" style="background-image:url('/assets/video/yangbiao-ch2-sm.webp')"></span>
+                <span class="ch-meta"><b>CH.02 夏</b><i>SUMMER</i><em>03.4–05.3s</em></span>
+                <span class="ch-led"></span>
+              </button>
+              <button class="ch" type="button" data-seek="6.15" data-poster="/assets/video/yangbiao-ch3.webp" aria-pressed="false" aria-label="调到秋季信号">
+                <span class="ch-thumb" style="background-image:url('/assets/video/yangbiao-ch3-sm.webp')"></span>
+                <span class="ch-meta"><b>CH.03 秋</b><i>AUTUMN</i><em>05.3–07.7s</em></span>
+                <span class="ch-led"></span>
+              </button>
+              <button class="ch" type="button" data-seek="8.45" data-poster="/assets/video/yangbiao-ch4.webp" aria-pressed="false" aria-label="调到冬季信号">
+                <span class="ch-thumb" style="background-image:url('/assets/video/yangbiao-ch4-sm.webp')"></span>
+                <span class="ch-meta"><b>CH.04 冬</b><i>WINTER</i><em>07.7–09.5s</em></span>
+                <span class="ch-led"></span>
+              </button>
             </div>
           </div>
         </section>

@@ -1549,9 +1549,11 @@ body::after {
   pointer-events: none;
 }
 
-/* 阳飙 · 四季巡航：hero 底部的“监控视窗”（替换原心电图条；静音循环、无控件，叠扫描线 / 角标 / 遥测） */
+/* 阳飙 · 四季巡航：hero 底部的「季节信号台」——左侧监控画面，右侧四路季节频道键（可点按调台，切台时闪撕） */
 .flight {
   position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 204px;
   border-top: 1px solid var(--border);
   background: #060f0c;
   overflow: hidden;
@@ -1559,6 +1561,7 @@ body::after {
   -webkit-user-select: none;
 }
 .flight-bar {
+  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1593,30 +1596,27 @@ body::after {
 }
 @keyframes flight-rec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 .flight-cam { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.flight-seasons { display: inline-flex; gap: 4px; flex: none; margin-left: auto; }
-.flight-seasons i {
-  font-style: normal;
-  padding: 1px 5px;
-  border-radius: 2px;
-  border: 1px solid var(--border);
-  color: var(--text-3);
-  opacity: 0.72;
-  transition: color 0.3s, background-color 0.3s, border-color 0.3s, opacity 0.3s;
-}
-.flight-seasons i.on {
+.flight-switch {
+  flex: none;
+  padding: 1px 6px;
+  font-size: 0.54rem;
   color: #04120e;
   background: var(--accent);
-  border-color: var(--accent);
-  opacity: 1;
-  box-shadow: 0 0 12px -2px var(--accent);
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.12s;
 }
-[data-theme="light"] .flight-seasons i.on { color: #fff; }
+.flight.switching .flight-switch { opacity: 1; }
 .flight-loop { flex: none; }
 
 .flight-view {
   position: relative;
   aspect-ratio: 1280 / 540;
-  background: #07130f url("/assets/video/yangbiao-flight-poster.webp") center / cover no-repeat;
+  background-color: #07130f;
+  background-image: url("/assets/video/yangbiao-flight-poster.webp");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   overflow: hidden;
   /* 画面调色：压一点亮度与饱和度、暗部偏薄荷，像终端里收到的监控信号，而不是贴在页面上的宣传片 */
   filter: brightness(0.89) saturate(0.85) contrast(1.04);
@@ -1626,12 +1626,21 @@ body::after {
   .flight:hover .flight-view { filter: brightness(1) saturate(1) contrast(1.03); }
 }
 /* 开屏：视频起播那一刻做一次 CRT 竖向展开 + 过曝回落（接在开机动画之后） */
-.flight.live .flight-view { animation: flight-on 0.9s cubic-bezier(0.2, 0.85, 0.25, 1); }
+.flight.opening .flight-view { animation: flight-on 0.9s cubic-bezier(0.2, 0.85, 0.25, 1); }
 @keyframes flight-on {
   0% { clip-path: inset(47% 0 47% 0); filter: brightness(1.9) saturate(0.4); }
   40% { clip-path: inset(3% 0 3% 0); filter: brightness(1.22) saturate(0.8); }
   62% { clip-path: inset(0 0 0 0); filter: brightness(1.08); }
   100% { clip-path: inset(0 0 0 0); filter: brightness(0.89) saturate(0.85) contrast(1.04); }
+}
+/* 切台：点频道键时 0.45s 的横向撕裂 + 过曝闪回 */
+.flight.switching .flight-view { animation: flight-switch 0.45s steps(2, end); }
+@keyframes flight-switch {
+  0% { clip-path: inset(0 0 0 0); filter: brightness(1.7) saturate(0.5); transform: translateX(0); }
+  25% { clip-path: inset(14% 0 36% 0); transform: translateX(-4px); }
+  50% { clip-path: inset(48% 0 6% 0); filter: brightness(0.72) saturate(1.35); transform: translateX(4px); }
+  75% { clip-path: inset(4% 0 54% 0); filter: brightness(1.4) saturate(0.6); transform: translateX(-2px); }
+  100% { clip-path: inset(0 0 0 0); filter: brightness(0.89) saturate(0.85) contrast(1.04); transform: none; }
 }
 .flight-media {
   position: absolute;
@@ -1678,8 +1687,6 @@ body::after {
   from { transform: translateY(0); }
   to { transform: translateY(500%); }
 }
-  to { transform: translateY(500%); }
-}
 .flight-hud {
   position: absolute;
   inset: 0;
@@ -1707,9 +1714,122 @@ body::after {
 .ft-bl { left: 30px; bottom: 12px; }
 .ft-br { right: 30px; bottom: 12px; }
 .flight-clock { color: #7ff5d0; font-weight: 700; font-style: normal; }
+
+/* 右侧频道机架 */
+.flight-rack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-left: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.22);
+}
+[data-theme="light"] .flight-rack { background: rgba(0, 70, 60, 0.05); }
+.rack-head {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px 5px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.52rem;
+  letter-spacing: 0.16em;
+  color: var(--text-3);
+  text-transform: uppercase;
+}
+.ch {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+.ch:last-child { border-bottom: 0; }
+.ch:hover { background: rgba(98, 236, 192, 0.07); color: var(--text); }
+.ch:focus-visible { outline: 1px solid var(--accent); outline-offset: -2px; }
+.ch.on {
+  color: #ecfff8;
+  background: linear-gradient(90deg, rgba(98, 236, 192, 0.16), rgba(98, 236, 192, 0.02) 72%);
+}
+[data-theme="light"] .ch.on { color: #06231b; }
+.ch.on::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.ch-thumb {
+  flex: none;
+  width: 46px;
+  height: 45px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background-color: #0a1a15;
+  background-position: center;
+  background-size: cover;
+  filter: saturate(0.75) brightness(0.82);
+  transition: filter 0.2s, border-color 0.2s;
+}
+[data-theme="light"] .ch-thumb { background-color: #dfeee8; }
+.ch:hover .ch-thumb,
+.ch.on .ch-thumb { filter: none; border-color: var(--border-strong); }
+.ch-meta { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ch-meta b { font-size: 0.64rem; font-weight: 700; letter-spacing: 0.08em; color: inherit; }
+.ch-meta i { font-style: normal; font-size: 0.5rem; letter-spacing: 0.16em; opacity: 0.72; }
+.ch-meta em { font-style: normal; font-size: 0.5rem; letter-spacing: 0.05em; opacity: 0.55; margin-top: 2px; }
+.ch-led {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--text-3);
+  opacity: 0.45;
+  transition: background-color 0.2s, box-shadow 0.2s, opacity 0.2s;
+}
+.ch.on .ch-led { background: var(--accent); opacity: 1; box-shadow: 0 0 8px var(--accent); }
+[data-theme="light"] .ch.on .ch-led { background: var(--accent); }
+
+@media (max-width: 1120px) { .ft-opt { display: none; } }
+@media (max-width: 760px) {
+  .flight { grid-template-columns: minmax(0, 1fr); }
+  .flight-rack {
+    flex-direction: row;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+  .rack-head { display: none; }
+  .ch {
+    flex-direction: column;
+    gap: 3px;
+    padding: 6px 4px 7px;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .ch:last-child { border-right: 0; }
+  .ch.on::before { left: 6px; right: 6px; top: auto; bottom: 0; width: auto; height: 2px; }
+  .ch-thumb { width: 36px; height: 32px; }
+  .ch-meta i, .ch-meta em { display: none; }
+  .ch-meta b { font-size: 0.56rem; }
+  .ch-led { position: absolute; top: 5px; right: 5px; margin: 0; width: 5px; height: 5px; }
+}
 @media (max-width: 640px) {
   .flight-bar { padding: 6px 10px; gap: 8px; font-size: 0.54rem; }
   .flight-cam { display: none; }
+  .flight-switch { margin-left: auto; }
   .flight-tag { font-size: 0.5rem; padding: 2px 6px; letter-spacing: 0.1em; }
   .ft-opt { display: none; }
   .ft-bl { left: 24px; bottom: 9px; }
@@ -1719,7 +1839,8 @@ body::after {
 @media (prefers-reduced-motion: reduce) {
   .flight-fx::after { display: none; }
   .flight-live i { animation: none; }
-  .flight.live .flight-view { animation: none; }
+  .flight.opening .flight-view,
+  .flight.switching .flight-view { animation: none; }
   .flight-view { transition: none; }
 }
 
