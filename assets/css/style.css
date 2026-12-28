@@ -639,7 +639,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 9px 14px;
+  padding: 7px 14px;
   border-bottom: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.22);
   font-family: var(--font-mono);
@@ -669,7 +669,7 @@ body::after {
 
 .hero-body {
   position: relative;
-  padding: 26px 30px 30px;
+  padding: 18px 30px 22px;
 }
 
 .hero-body::before {
@@ -688,12 +688,12 @@ body::after {
   align-items: center;
   gap: 8px;
   color: var(--text-2);
-  margin-bottom: 14px;
+  margin-bottom: 10px;
 }
 .hero-status .prompt { color: var(--accent); font-weight: 700; }
 
 .hero h1 {
-  font-size: clamp(1.8rem, 3.6vw, 2.7rem);
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
   font-weight: 800;
   letter-spacing: -0.01em;
   line-height: 1.22;
@@ -746,18 +746,18 @@ body::after {
 }
 
 .hero p {
-  margin-top: 14px;
+  margin-top: 10px;
   max-width: 36em;
   color: var(--text-2);
   font-size: 0.95rem;
-  line-height: 1.8;
+  line-height: 1.7;
 }
 
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 14px;
 }
 
 .chip {
@@ -1495,7 +1495,7 @@ body::after {
   .container { width: calc(100% - 1.5rem); }
   .container.narrow { width: calc(100% - 1.5rem); }
   .page { padding-top: 1.25rem; }
-  .hero-body { padding: 20px 18px 22px; }
+  .hero-body { padding: 15px 18px 18px; }
   .post-card { padding: 16px; gap: 12px; flex-direction: column; }
   .post-date { width: auto; text-align: left; display: flex; align-items: baseline; gap: 6px; padding: 0; }
   .post-date .d { font-size: 1rem; }
@@ -1562,7 +1562,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 14px;
+  padding: 5px 14px;
   border-bottom: 1px solid var(--border);
   background: rgba(0, 0, 0, 0.28);
   font-family: var(--font-mono);
@@ -1615,7 +1615,7 @@ body::after {
 
 .flight-view {
   position: relative;
-  aspect-ratio: 1280 / 600;
+  aspect-ratio: 1280 / 540;
   background: #07130f url("/assets/video/yangbiao-flight-poster.webp") center / cover no-repeat;
   overflow: hidden;
 }
