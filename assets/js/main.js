@@ -302,4 +302,65 @@
     });
     pre.appendChild(btn);
   });
+
+  /* ---------- 7. 首页飞行视窗：懒加载、进出视口暂停、季节 HUD 同步、减少动效降级 ---------- */
+  (function flightPane() {
+    const box = $(".flight");
+    if (!box) return;
+    const video = $(".flight-media", box);
+    if (!video) return;
+    const clock = $(".flight-clock", box);
+    const seasonEls = $$(".flight-seasons i", box);
+    // 循环时间轴（秒）→ 第几个季节：0 春 / 1 夏 / 2 秋 / 3 冬，8.95s 起淡回春（全片 9.5s）
+    const MARKS = [0, 3.4, 5.4, 7.9, 8.95];
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let loaded = false;
+    let visible = true;
+    let seasonIdx = -1;
+
+    const setHud = (t) => {
+      if (clock) clock.textContent = "T+" + Math.min(t, 99.9).toFixed(1).padStart(4, "0");
+      let idx = 0;
+      for (let i = 0; i < MARKS.length; i++) if (t >= MARKS[i]) idx = i;
+      if (idx === MARKS.length - 1) idx = 0;
+      if (idx !== seasonIdx) {
+        seasonIdx = idx;
+        seasonEls.forEach((el, i) => el.classList.toggle("on", i === idx));
+      }
+    };
+
+    const play = () => {
+      if (reduce.matches || document.hidden || !visible) return;
+      if (!loaded) {
+        loaded = true;
+        video.src = video.dataset.src;
+      }
+      const p = video.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+    const pause = () => {
+      if (loaded && !video.paused) video.pause();
+    };
+
+    setHud(0);
+    video.addEventListener("playing", () => box.classList.add("live"));
+    video.addEventListener("timeupdate", () => setHud(video.currentTime || 0));
+
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(
+        (entries) => {
+          visible = entries[0].isIntersecting;
+          visible ? play() : pause();
+        },
+        { threshold: 0.05 }
+      ).observe(box);
+    }
+    document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
+    reduce.addEventListener && reduce.addEventListener("change", () => (reduce.matches ? pause() : play()));
+
+    // 等首屏资源（含开机动画）落定后再取视频，不抢首屏加载
+    const kick = () => setTimeout(play, 250);
+    if (document.readyState === "complete") kick();
+    else window.addEventListener("load", kick, { once: true });
+  })();
 })();

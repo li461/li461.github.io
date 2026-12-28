@@ -1549,59 +1549,151 @@ body::after {
   pointer-events: none;
 }
 
-/* 心电图 / 生命体征监护线（真实 PQRST 波形 · 心电图纸网格 · 匀速滚动） */
-.ecg {
+/* 阳飙 · 四季巡航：hero 底部的“监控视窗”（替换原心电图条；静音循环、无控件，叠扫描线 / 角标 / 遥测） */
+.flight {
   position: relative;
-  height: 48px;
   border-top: 1px solid var(--border);
-  background-color: rgba(0, 0, 0, 0.32);
-  background-image:
-    linear-gradient(rgba(98, 236, 192, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(98, 236, 192, 0.07) 1px, transparent 1px),
-    linear-gradient(rgba(98, 236, 192, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(98, 236, 192, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+  background: #060f0c;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  user-select: none;
+  -webkit-user-select: none;
 }
-[data-theme="light"] .ecg {
-  background-color: rgba(15, 157, 119, 0.05);
-  background-image:
-    linear-gradient(rgba(15, 157, 119, 0.14) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 157, 119, 0.14) 1px, transparent 1px),
-    linear-gradient(rgba(15, 157, 119, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(15, 157, 119, 0.07) 1px, transparent 1px);
-  background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
+.flight-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
-.ecg svg {
+[data-theme="light"] .flight-bar { background: rgba(0, 70, 60, 0.06); }
+.flight-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 1px 6px;
+  font-size: 0.56rem;
+  color: var(--accent);
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+}
+.flight-live i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  animation: flight-rec 1.7s ease-in-out infinite;
+}
+@keyframes flight-rec { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.flight-cam { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.flight-seasons { display: inline-flex; gap: 4px; flex: none; margin-left: auto; }
+.flight-seasons i {
+  font-style: normal;
+  padding: 1px 5px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+  color: var(--text-3);
+  opacity: 0.72;
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s, opacity 0.3s;
+}
+.flight-seasons i.on {
+  color: #04120e;
+  background: var(--accent);
+  border-color: var(--accent);
+  opacity: 1;
+  box-shadow: 0 0 12px -2px var(--accent);
+}
+[data-theme="light"] .flight-seasons i.on { color: #fff; }
+.flight-loop { flex: none; }
+
+.flight-view {
+  position: relative;
+  aspect-ratio: 1280 / 600;
+  background: #07130f url("/assets/video/yangbiao-flight-poster.webp") center / cover no-repeat;
+  overflow: hidden;
+}
+.flight-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.flight.live .flight-media { opacity: 1; }
+/* 扫描线 + 暗角 + 上下压暗：让画面长在终端窗口里，而不是一个裸视频 */
+.flight-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(5, 14, 11, 0.6) 0%, rgba(5, 14, 11, 0) 14%, rgba(5, 14, 11, 0) 84%, rgba(5, 14, 11, 0.66) 100%),
+    radial-gradient(130% 150% at 50% 48%, rgba(5, 14, 11, 0) 52%, rgba(5, 14, 11, 0.5) 100%),
+    repeating-linear-gradient(0deg, rgba(4, 10, 8, 0.2) 0 1px, transparent 1px 3px);
+}
+.flight-fx::after {
+  content: "";
   position: absolute;
   left: 0;
-  top: 0;
-  width: 200%;
-  height: 100%;
-  display: block;
-  animation: ecg-run 5.6s linear infinite;
-  will-change: transform;
+  right: 0;
+  top: -30%;
+  height: 26%;
+  background: linear-gradient(180deg, transparent, rgba(98, 236, 192, 0.09) 50%, transparent);
+  animation: flight-sweep 7.5s linear infinite;
 }
-.ecg path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-  filter: drop-shadow(0 0 3px var(--accent)) drop-shadow(0 0 9px rgba(98, 236, 192, 0.45));
+@keyframes flight-sweep {
+  from { transform: translateY(0); }
+  to { transform: translateY(500%); }
 }
-[data-theme="light"] .ecg path {
-  filter: drop-shadow(0 0 2px rgba(15, 157, 119, 0.5));
+.flight-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-family: var(--font-mono);
 }
-@keyframes ecg-run {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+.fh { position: absolute; width: 14px; height: 14px; opacity: 0.85; }
+.fh.tl { left: 9px; top: 9px; border-left: 1.5px solid #7ff5d0; border-top: 1.5px solid #7ff5d0; }
+.fh.tr { right: 9px; top: 9px; border-right: 1.5px solid #7ff5d0; border-top: 1.5px solid #7ff5d0; }
+.fh.bl { left: 9px; bottom: 9px; border-left: 1.5px solid #7ff5d0; border-bottom: 1.5px solid #7ff5d0; }
+.fh.br { right: 9px; bottom: 9px; border-right: 1.5px solid #7ff5d0; border-bottom: 1.5px solid #7ff5d0; }
+.flight-tag {
+  position: absolute;
+  padding: 3px 8px;
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  color: #dcfff3;
+  background: rgba(4, 14, 11, 0.56);
+  border: 1px solid rgba(120, 245, 200, 0.22);
+  border-radius: 2px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  white-space: nowrap;
+}
+.ft-bl { left: 30px; bottom: 12px; }
+.ft-br { right: 30px; bottom: 12px; }
+.flight-clock { color: #7ff5d0; font-weight: 700; font-style: normal; }
+@media (max-width: 640px) {
+  .flight-bar { padding: 6px 10px; gap: 8px; font-size: 0.54rem; }
+  .flight-cam { display: none; }
+  .flight-tag { font-size: 0.5rem; padding: 2px 6px; letter-spacing: 0.1em; }
+  .ft-opt { display: none; }
+  .ft-bl { left: 24px; bottom: 9px; }
+  .ft-br { right: 24px; bottom: 9px; }
+  .fh { width: 10px; height: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ecg svg { animation: none; }
+  .flight-fx::after { display: none; }
+  .flight-live i { animation: none; }
 }
 
 /* 侧栏菜单激活项左侧红光条已在，再加强搜索框光标闪烁 */
