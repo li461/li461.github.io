@@ -303,23 +303,45 @@
     pre.appendChild(btn);
   });
 
-  /* ---------- 7. 首页飞行视窗：懒加载、进出视口暂停、季节频道机架调台、开屏与切台动效 ---------- */
+  /* ---------- 7. 首页飞行视窗（A/B 端）----------
+     A 端：阳飙 · 四季巡航（单条 9.5s 无缝循环，四个频道键 = 跳到对应季节）
+     B 端：凌宇 & 阳飙的日常（早 / 午 / 晚 / 睡 四条短片，AUTO 依次轮播，点频道键切台）
+     分流：首次访问随机 50/50 并记在 localStorage（ly-ab），同一浏览器之后一直看到同一端；
+           ?ab=a / ?ab=b 仅当次预览用（不落盘）。B 端素材缺失时自动回落 A 端。 */
   (function flightPane() {
     const box = $(".flight");
     if (!box) return;
     const view = $(".flight-view", box);
     const video = $(".flight-media", box);
     if (!video) return;
-    const clock = $(".flight-clock", box);
-    const chs = $$(".flight-rack .ch", box);
-    // 循环时间轴（秒）→ 频道：0 春 / 1 夏 / 2 秋 / 3 冬，8.95s 起淡回春（全片 9.5s）
-    const MARKS = [0, 3.4, 5.3, 7.7, 8.95];
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let loaded = false;
-    let opened = false;
+    const clock = $(".flight-clock", box);
+    const totalEl = $(".flight-total", box);
+    const camEl = $(".flight-cam", box);
+    const loopEl = $(".flight-loop", box);
+    const tagEl = $(".ft-bl", box);
+    const rack = $(".flight-rack", box);
+    const rackHTML = rack ? rack.innerHTML : "";
+
+    const A_MARKS = [0, 3.4, 5.3, 7.7, 8.95];
+    // B 端素材：放进 site/assets/video/ 即生效（四条各自循环 / 裁 1280×540 / 海报 + 缩略图）
+    const B_CH = [
+      { name: "CH.01 早", en: "MORNING", note: "07:30 · 晨间", src: "/assets/video/daily-morning.mp4", poster: "/assets/video/daily-morning.webp", thumb: "/assets/video/daily-morning-sm.webp" },
+      { name: "CH.02 午", en: "NOON", note: "12:30 · 午后", src: "/assets/video/daily-noon.mp4", poster: "/assets/video/daily-noon.webp", thumb: "/assets/video/daily-noon-sm.webp" },
+      { name: "CH.03 晚", en: "EVENING", note: "19:30 · 傍晚", src: "/assets/video/daily-evening.mp4", poster: "/assets/video/daily-evening.webp", thumb: "/assets/video/daily-evening-sm.webp" },
+      { name: "CH.04 睡", en: "SLEEP", note: "23:30 · 就寝", src: "/assets/video/daily-sleep.mp4", poster: "/assets/video/daily-sleep.webp", thumb: "/assets/video/daily-sleep-sm.webp" },
+    ];
+
+    let mode = "a";        // 实际生效端：a / b
+    let chs = [];          // 当前机架上的频道键
+    let loaded = false;    // 是否已允许拉视频
+    let opened = false;    // 开屏动画只放一次
     let visible = true;
     let chIdx = -1;
     let swTimer = 0;
+    let curCh = 0;         // B 端当前频道
+
+    const setClock = (t) => { if (clock) clock.textContent = "T+" + Math.min(t, 99.9).toFixed(1).padStart(4, "0"); };
 
     const setActive = (idx) => {
       if (idx === chIdx) return;
@@ -330,29 +352,122 @@
       });
     };
 
-    const setHud = (t) => {
-      if (clock) clock.textContent = "T+" + Math.min(t, 99.9).toFixed(1).padStart(4, "0");
-      let idx = 0;
-      for (let i = 0; i < MARKS.length; i++) if (t >= MARKS[i]) idx = i;
-      if (idx === MARKS.length - 1) idx = 0;
-      setActive(idx);
+    const flashSwitch = () => {
+      clearTimeout(swTimer);
+      box.classList.remove("switching");
+      void box.offsetWidth;
+      box.classList.add("switching");
+      swTimer = setTimeout(() => box.classList.remove("switching"), 520);
+    };
+
+    const ensureSrc = () => {
+      if (mode === "b") {
+        const ch = B_CH[curCh];
+        if (video.getAttribute("src") !== ch.src) {
+          video.poster = ch.poster;
+          video.src = ch.src;
+        }
+      } else if (!video.getAttribute("src")) {
+        video.src = video.dataset.src;
+      }
     };
 
     const play = () => {
       if (reduce.matches || document.hidden || !visible) return;
       if (document.getElementById("boot")) return; // 开机遮罩还在：由下面的 start() 等遮罩退场后统一起播
-      if (!loaded) {
-        loaded = true;
-        video.src = video.dataset.src;
-      }
+      loaded = true;
+      ensureSrc();
       const p = video.play();
       if (p && p.catch) p.catch(() => {});
     };
-    const pause = () => {
-      if (loaded && !video.paused) video.pause();
+    const pause = () => { if (loaded && !video.paused) video.pause(); };
+
+    /* ---------- A 端：四季巡航 ---------- */
+    const hudA = (t) => {
+      setClock(t);
+      let idx = 0;
+      for (let i = 0; i < A_MARKS.length; i++) if (t >= A_MARKS[i]) idx = i;
+      if (idx === A_MARKS.length - 1) idx = 0;
+      setActive(idx);
+    };
+    const setupA = () => {
+      mode = "a";
+      if (rack) rack.innerHTML = rackHTML;
+      if (camEl) camEl.textContent = "sig_01 // yangbiao.flight";
+      if (loopEl) loopEl.textContent = "AUTO LOOP 09.5s";
+      if (tagEl) tagEl.innerHTML = '阳飙 // 四季巡航<span class="ft-opt"> · ALT 2400m</span>';
+      if (totalEl) totalEl.textContent = "09.5s";
+      if (view) view.style.backgroundImage = "";
+      video.loop = true;
+      chs = $$(".flight-rack .ch", box);
+      chIdx = -1;
+      chs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (mode !== "a") return;
+          const t = parseFloat(btn.dataset.seek) || 0;
+          if (!loaded || reduce.matches) {
+            if (view && btn.dataset.poster) view.style.backgroundImage = "url('" + btn.dataset.poster + "')";
+            hudA(t);
+            return;
+          }
+          try { video.currentTime = t; } catch (e) {}
+          play();
+          flashSwitch();
+        });
+      });
+      hudA(video.currentTime || 0);
     };
 
-    setHud(0);
+    /* ---------- B 端：凌宇 & 阳飙的日常 ---------- */
+    const selectB = (i, auto) => {
+      curCh = i;
+      const ch = B_CH[i];
+      setActive(i);
+      if (!auto) setClock(0);
+      if (reduce.matches || !loaded) {
+        if (view) view.style.backgroundImage = "url('" + ch.poster + "')";
+        return;
+      }
+      const changed = video.getAttribute("src") !== ch.src;
+      ensureSrc();
+      if (!auto && !changed) { try { video.currentTime = 0; } catch (e) {} }
+      play();
+      if (!auto) flashSwitch();
+    };
+    const setupB = () => {
+      mode = "b";
+      if (camEl) camEl.textContent = "sig_02 // linyu.daily";
+      if (loopEl) loopEl.textContent = "AUTO CYCLE · 4 CH";
+      if (tagEl) tagEl.textContent = "凌宇 & 阳飙 // 日常";
+      if (totalEl) totalEl.textContent = "—";
+      if (rack) {
+        rack.innerHTML =
+          '<div class="rack-head" aria-hidden="true"><span>SIGNAL</span><span>CH</span></div>' +
+          B_CH.map((ch, i) =>
+            '<button class="ch" type="button" aria-pressed="false" aria-label="调到' + ch.note.split(" ")[0] + '的日常频道">' +
+            '<span class="ch-thumb" style="background-image:url(\'' + ch.thumb + '\')"></span>' +
+            '<span class="ch-meta"><b>' + ch.name + '</b><i>' + ch.en + '</i><em>' + ch.note + '</em></span>' +
+            '<span class="ch-led"></span></button>'
+          ).join("");
+      }
+      video.loop = false;
+      chs = $$(".flight-rack .ch", box);
+      chIdx = -1;
+      chs.forEach((btn, i) => btn.addEventListener("click", () => { if (mode === "b") selectB(i, false); }));
+      curCh = 0;
+      selectB(0, true);
+    };
+    const fallbackToA = () => {
+      if (mode !== "b") return;
+      const wasLoaded = loaded;
+      video.removeAttribute("src");
+      video.load();
+      loaded = false;
+      setupA();
+      if (wasLoaded) play(); // 用 A 端片源重新起播
+    };
+
+    /* ---------- 视频事件 ---------- */
     video.addEventListener("playing", () => {
       box.classList.add("live");
       if (!opened) {
@@ -361,28 +476,21 @@
         setTimeout(() => box.classList.remove("opening"), 1000);
       }
     });
-    video.addEventListener("timeupdate", () => setHud(video.currentTime || 0));
-
-    // 频道键：点按调到该季节（切台撕裂闪光）；减少动效或视频未加载时只换封面
-    chs.forEach((btn, i) => {
-      btn.addEventListener("click", () => {
-        const t = parseFloat(btn.dataset.seek) || 0;
-        if (!loaded || reduce.matches) {
-          if (view && btn.dataset.poster) view.style.backgroundImage = "url('" + btn.dataset.poster + "')";
-          setHud(t);
-          setActive(i);
-          return;
-        }
-        try { video.currentTime = t; } catch (e) {}
-        play();
-        clearTimeout(swTimer);
-        box.classList.remove("switching");
-        void box.offsetWidth;
-        box.classList.add("switching");
-        swTimer = setTimeout(() => box.classList.remove("switching"), 520);
-      });
+    video.addEventListener("timeupdate", () => {
+      const t = video.currentTime || 0;
+      if (mode === "b") setClock(t); else hudA(t);
+    });
+    video.addEventListener("loadedmetadata", () => {
+      if (mode === "b" && totalEl && isFinite(video.duration)) totalEl.textContent = video.duration.toFixed(1) + "s";
+    });
+    video.addEventListener("ended", () => {
+      if (mode === "b") selectB((curCh + 1) % B_CH.length, true); // AUTO：早 → 午 → 晚 → 睡 → 早 …
+    });
+    video.addEventListener("error", () => {
+      if (mode === "b") fallbackToA(); // B 端片源不在 / 404 → 悄悄回落 A 端
     });
 
+    /* ---------- 视口 / 切后台 / 减少动效 ---------- */
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(
         (entries) => {
@@ -394,6 +502,31 @@
     }
     document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
     reduce.addEventListener && reduce.addEventListener("change", () => (reduce.matches ? pause() : play()));
+
+    /* ---------- 分流 + 启动 ---------- */
+    const AB_KEY = "ly-ab";
+    const pickVariant = () => {
+      const q = new URLSearchParams(location.search).get("ab");
+      if (q === "a" || q === "b") return q; // 仅当次预览，不写入
+      let v = null;
+      try { v = localStorage.getItem(AB_KEY); } catch (e) {}
+      if (v !== "a" && v !== "b") {
+        v = Math.random() < 0.5 ? "b" : "a";
+        try { localStorage.setItem(AB_KEY, v); } catch (e) {}
+      }
+      return v;
+    };
+
+    const variant = pickVariant();
+    if (variant === "b") {
+      // 先探第一张封面在不在：四条片子还没放进 assets/video 时，直接老实走 A 端，不闪也不报错
+      const probe = new Image();
+      probe.onload = setupB;
+      probe.onerror = setupA;
+      probe.src = B_CH[0].poster;
+    } else {
+      setupA();
+    }
 
     // 等首屏资源与开机遮罩都落定后再取视频并起播：不抢首屏加载，也让“开屏”动画正好接在开机动画之后
     const start = () => {
