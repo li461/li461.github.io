@@ -596,16 +596,18 @@
     let raf = 0;
 
     const burst = (x, y) => {
-      const n = small ? 14 : 26;
+      const n = small ? 16 : 30;
       const col = COLORS[(Math.random() * COLORS.length) | 0];
       for (let i = 0; i < n; i++) {
         const a = (Math.PI * 2 * i) / n + Math.random() * 0.24;
-        const sp = (small ? 1.1 : 1.7) * (0.55 + Math.random() * 0.75);
+        const sp = (small ? 2.0 : 2.9) * (0.55 + Math.random() * 0.8);
         parts.push({
           x, y, px: x, py: y,
           vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-          life: 1, decay: 0.011 + Math.random() * 0.008,
-          c: Math.random() < 0.75 ? col : COLORS[(Math.random() * COLORS.length) | 0],
+          life: 1, decay: 0.0085 + Math.random() * 0.007,
+          trail: [],
+          tl: 7,                              // 拖尾长度（帧）
+          c: Math.random() < 0.7 ? col : COLORS[(Math.random() * COLORS.length) | 0],
         });
       }
     };
@@ -615,13 +617,14 @@
       ctx.clearRect(0, 0, w, h);
       // 暗色主题用叠加发光，亮色主题用普通绘制（lighter 在浅底上会泛白）
       ctx.globalCompositeOperation = document.documentElement.dataset.theme === "light" ? "source-over" : "lighter";
-      ctx.lineWidth = 1.6;
       ctx.lineCap = "round";
+      ctx.lineJoin = "round";
 
       if (shell) {
         shell.py = shell.y; shell.px = shell.x;
         shell.y += shell.vy;
-        ctx.globalAlpha = 0.9;
+        ctx.globalAlpha = 0.95;
+        ctx.lineWidth = 2.4;
         ctx.strokeStyle = "#f0c27f";
         ctx.beginPath(); ctx.moveTo(shell.px, shell.py); ctx.lineTo(shell.x, shell.y); ctx.stroke();
         if (shell.y <= shell.targetY) { burst(shell.x, shell.y); shell = null; }
@@ -631,12 +634,18 @@
         const p = parts[i];
         p.px = p.x; p.py = p.y;
         p.x += p.vx; p.y += p.vy;
-        p.vy += 0.028; p.vx *= 0.985; p.vy *= 0.985;
+        p.vy += 0.03; p.vx *= 0.982; p.vy *= 0.982;
         p.life -= p.decay;
         if (p.life <= 0) { parts.splice(i, 1); continue; }
-        ctx.globalAlpha = Math.max(p.life, 0) * 0.85;
+        p.trail.push(p.x, p.y);
+        if (p.trail.length > p.tl * 2) p.trail.splice(0, p.trail.length - p.tl * 2);
+        ctx.globalAlpha = Math.min(p.life * 1.25, 1);
+        ctx.lineWidth = 2.2;
         ctx.strokeStyle = p.c;
-        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(p.trail[0], p.trail[1]);
+        for (let k = 2; k < p.trail.length; k += 2) ctx.lineTo(p.trail[k], p.trail[k + 1]);
+        ctx.stroke();
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";

@@ -2310,13 +2310,14 @@ body::after {
 
 /* ========== 跨年随笔（.festive）：喜庆但克制 ==========
    全部为静态装饰，无动画/滤镜/毛玻璃，不触性能红线。
-   烟花画布由 main.js 注入，位于背景层(-4/-3)之上、正文之下。 */
+   烟花画布由 main.js 注入：位于正文之上、导航/停靠栏之下
+   （玻璃卡底色近实底，放正文背后会被完全遮住）。 */
 #fw-canvas {
   position: fixed;
   inset: 0;
-  z-index: -2;
+  z-index: 30;
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 
 /* 标题下一条短金红渐变线 */
@@ -2358,3 +2359,57 @@ body.festive .prose blockquote::after {
   opacity: 0.88;
   user-select: none;
 }
+
+/* ---- festive 增补：喜庆 + 庄重（衬线标题 / 朱红金节点 / 对联式引用） ---- */
+
+/* 文章头卡片顶端一条朱红→金细条，像卷轴的绫边 */
+body.festive .article-head {
+  position: relative;
+  overflow: hidden;
+}
+body.festive .article-head::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #e05a4e 0%, #d4a24e 30%, #e05a4e 60%, #d4a24e 100%);
+  opacity: 0.85;
+}
+
+/* 标题换衬线，庄重感 */
+body.festive .article-head h1 {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "SimSun", serif;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+}
+
+/* 元信息里的日期点暖金 */
+body.festive .post-meta span:first-child { color: #d4a24e; }
+
+/* 小节标题：薄荷绿换朱红，渐变底换暖色 */
+body.festive .prose h2 {
+  border-left-color: #e05a4e;
+  background: linear-gradient(90deg, rgba(224, 90, 78, 0.12), transparent 62%);
+  box-shadow: -3px 0 12px -4px rgba(224, 90, 78, 0.45);
+}
+body.festive .prose h2 code,
+body.festive .prose h2 { color: var(--text); }
+
+/* 列表圆点换金 */
+body.festive .prose li::marker { color: #d4a24e; }
+
+/* 「多喜乐，长安宁」：对联式，居中衬线朱红 */
+body.festive .prose blockquote {
+  text-align: center;
+  padding: 20px 48px 20px 24px;
+}
+body.festive .prose blockquote p {
+  font-family: "Noto Serif SC", "Source Han Serif SC", "STZhongsong", "SimSun", serif;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #e05a4e;
+}
+body.festive .prose blockquote p strong { color: #e05a4e; }
