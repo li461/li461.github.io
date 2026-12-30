@@ -596,7 +596,7 @@
     let raf = 0;
 
     const burst = (x, y) => {
-      const n = small ? 16 : 30;
+      const n = small ? 24 : 46;
       const col = COLORS[(Math.random() * COLORS.length) | 0];
       for (let i = 0; i < n; i++) {
         const a = (Math.PI * 2 * i) / n + Math.random() * 0.24;
