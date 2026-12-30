@@ -29,6 +29,15 @@
   /* ---------- 0. 文章索引（供搜索使用） ---------- */
   const POSTS = [
     {
+      title: "三年！我们再出发（多喜乐，长安宁）",
+      url: "/post/three-years-again.html",
+      date: "2026-12-31",
+      excerpt: "又到跨年夜。小站换了几套外壳，多了呼号 BG0FZB、开源的桌宠和一座信号台——三年多，从这里再出发。多喜乐，长安宁。",
+      tags: ["随笔", "跨年"],
+      minutes: 3,
+      words: 893,
+    },
+    {
       title: "我的电台：BG0FZB 与泉盛 UV-K6",
       url: "/post/my-radio.html",
       date: "2026-12-25",
@@ -103,7 +112,13 @@
   /* ---------- 2. 顶栏滚动状态 ---------- */
   const navWrap = $(".nav-wrap");
   if (navWrap) {
-    const onScroll = () => navWrap.classList.toggle("scrolled", window.scrollY > 8);
+    let navScrolled = null;
+    const onScroll = () => {
+      const v = window.scrollY > 8;
+      if (v === navScrolled) return;
+      navScrolled = v;
+      navWrap.classList.toggle("scrolled", v);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
@@ -315,6 +330,10 @@
     const video = $(".flight-media", box);
     if (!video) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // 省流量模式 / 2G 网络 / 极低端机：不拉视频，只显示封面（点频道键仍可换当季海报）
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const lowData = !!(conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")));
+    const stillOnly = () => reduce.matches || lowData;
     const clock = $(".flight-clock", box);
     const totalEl = $(".flight-total", box);
     const camEl = $(".flight-cam", box);
@@ -373,7 +392,7 @@
     };
 
     const play = () => {
-      if (reduce.matches || document.hidden || !visible) return;
+      if (stillOnly() || document.hidden || !visible) return;
       if (document.getElementById("boot")) return; // 开机遮罩还在：由下面的 start() 等遮罩退场后统一起播
       loaded = true;
       ensureSrc();
@@ -405,7 +424,7 @@
         btn.addEventListener("click", () => {
           if (mode !== "a") return;
           const t = parseFloat(btn.dataset.seek) || 0;
-          if (!loaded || reduce.matches) {
+          if (!loaded || stillOnly()) {
             if (view && btn.dataset.poster) view.style.backgroundImage = "url('" + btn.dataset.poster + "')";
             hudA(t);
             return;
@@ -424,7 +443,7 @@
       const ch = B_CH[i];
       setActive(i);
       if (!auto) setClock(0);
-      if (reduce.matches || !loaded) {
+      if (stillOnly() || !loaded) {
         if (view) view.style.backgroundImage = "url('" + ch.poster + "')";
         return;
       }
@@ -501,7 +520,7 @@
       ).observe(box);
     }
     document.addEventListener("visibilitychange", () => (document.hidden ? pause() : play()));
-    reduce.addEventListener && reduce.addEventListener("change", () => (reduce.matches ? pause() : play()));
+    reduce.addEventListener && reduce.addEventListener("change", () => (stillOnly() ? pause() : play()));
 
     /* ---------- 分流 + 启动 ---------- */
     const AB_KEY = "ly-ab";

@@ -112,6 +112,14 @@ html {
   scroll-padding-top: calc(var(--header-h) + 24px);
   -webkit-text-size-adjust: 100%;
   background-color: var(--bg);
+}
+/* 背景（网格 + 湖景照片）放到独立固定层：只合成不重绘，替代原来会随滚动每帧重绘的 background-attachment: fixed */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
   background-image:
     linear-gradient(var(--grid) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid) 1px, transparent 1px),
@@ -120,7 +128,7 @@ html {
   background-size: 46px 46px, 46px 46px, cover, cover;
   background-position: 0 0, 0 0, center, center 30%;
   background-repeat: repeat, repeat, no-repeat, no-repeat;
-  background-attachment: fixed;
+  transform: translateZ(0);
 }
 
 body {
@@ -154,7 +162,7 @@ p { margin: 0; }
 body::before {
   content: "";
   position: fixed;
-  inset: -25%;
+  inset: -6%;
   z-index: -3;
   pointer-events: none;
   background:
@@ -162,7 +170,6 @@ body::before {
     radial-gradient(40rem 30rem at 88% 8%, var(--glow-2), transparent 64%),
     radial-gradient(42rem 34rem at 74% 88%, var(--glow-3), transparent 66%),
     radial-gradient(36rem 30rem at 6% 82%, var(--glow-4), transparent 64%);
-  filter: blur(40px) saturate(140%);
   animation: aurora-drift 26s ease-in-out infinite alternate;
 }
 
@@ -184,6 +191,30 @@ body::after {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
   50%  { transform: translate3d(-2%, 1.5%, 0) scale(1.04); }
   100% { transform: translate3d(1.5%, -2%, 0) scale(1.02); }
+}
+
+/* ---------- 触屏 / 窄屏性能模式 ----------
+   手机 GPU 最怕三件事：整页 fixed 重绘、实时毛玻璃 backdrop-filter、视频上叠滤镜和动态层。
+   这里统一降级：极光不漂移、整页扫描线关掉、底色换成更实的玻璃色（不再实时模糊）。 */
+@media (max-width: 1023px), (hover: none) {
+  body::before { animation: none; }
+  body::after { display: none; }
+  :root {
+    --glass: rgba(8, 24, 19, 0.86);
+    --glass-strong: rgba(8, 24, 19, 0.95);
+    --glass-hover: rgba(12, 36, 28, 0.93);
+  }
+  [data-theme="light"] {
+    --glass: rgba(250, 255, 252, 0.86);
+    --glass-strong: rgba(252, 255, 253, 0.96);
+    --glass-hover: rgba(255, 255, 255, 0.97);
+  }
+  .glass, .nav, .dock, .search-panel, .search-modal, .flight-tag {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .search-modal { background: rgba(2, 5, 10, 0.9); }
+  [data-theme="light"] .search-modal { background: rgba(210, 224, 220, 0.94); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -231,20 +262,29 @@ body::after {
 }
 
 .status-dot {
+  position: relative;
   display: inline-block;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--ok);
-  box-shadow: 0 0 8px var(--ok), 0 0 0 0 rgba(93, 255, 143, 0.55);
-  animation: pulse 2.2s infinite;
+  box-shadow: 0 0 8px var(--ok);
   flex: none;
 }
-
-@keyframes pulse {
-  0%   { box-shadow: 0 0 8px var(--ok), 0 0 0 0 rgba(93, 255, 143, 0.5); }
-  70%  { box-shadow: 0 0 8px var(--ok), 0 0 0 7px rgba(93, 255, 143, 0); }
-  100% { box-shadow: 0 0 8px var(--ok), 0 0 0 0 rgba(93, 255, 143, 0); }
+/* 呼吸光环放到伪元素上，只用 transform / opacity 动画：
+   原来在 @keyframes 里写 var(--ok) 的 box-shadow，浏览器每一帧都要重算样式（实测 150 次/秒） */
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ok);
+  opacity: 0;
+  animation: dot-ping 2.2s ease-out infinite;
+}
+@keyframes dot-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.9); opacity: 0; }
 }
 
 /* 光标 */
@@ -732,16 +772,17 @@ body::after {
   animation: glitch-b 6s infinite steps(1);
 }
 
+/* 只动 opacity / transform：原来在关键帧里改 clip-path，会让浏览器每一帧都重算样式（实测 165 次/秒，纯空转） */
 @keyframes glitch-a {
   0%, 88%, 100% { opacity: 0; transform: none; }
   89% { opacity: 0.72; transform: translate(-4px, -1px); }
-  91% { opacity: 0.72; transform: translate(3px, 1px); clip-path: inset(18% 0 44% 0); }
+  91% { opacity: 0.72; transform: translate(3px, 1px); }
   93% { opacity: 0; }
 }
 @keyframes glitch-b {
   0%, 86%, 96%, 100% { opacity: 0; transform: none; }
   88% { opacity: 0.64; transform: translate(3px, 1px); }
-  90% { opacity: 0.64; transform: translate(-3px, -1px); clip-path: inset(52% 0 12% 0); }
+  90% { opacity: 0.64; transform: translate(-3px, -1px); }
   92% { opacity: 0; }
 }
 
@@ -1704,11 +1745,9 @@ body::after {
   font-size: 0.56rem;
   letter-spacing: 0.14em;
   color: #dcfff3;
-  background: rgba(4, 14, 11, 0.56);
+  background: rgba(4, 14, 11, 0.7);
   border: 1px solid rgba(120, 245, 200, 0.22);
   border-radius: 2px;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
   white-space: nowrap;
 }
 .ft-bl { left: 30px; bottom: 12px; }
@@ -1836,6 +1875,23 @@ body::after {
   .ft-br { right: 24px; bottom: 9px; }
   .fh { width: 10px; height: 10px; }
 }
+/* 触屏 / 窄屏：视频不套 CSS 滤镜、不叠动态扫光与反光、不用开屏/切台滤镜动画 —— 这些在手机 GPU 上每帧都在烧钱 */
+@media (max-width: 760px), (hover: none) {
+  .flight-view { filter: none; transition: none; }
+  .flight:hover .flight-view { filter: none; }
+  .flight.opening .flight-view,
+  .flight.switching .flight-view { animation: none; }
+  .flight-fx {
+    background:
+      linear-gradient(180deg, rgba(5, 14, 11, 0.62) 0%, rgba(5, 14, 11, 0) 16%, rgba(5, 14, 11, 0) 78%, rgba(5, 14, 11, 0.64) 100%),
+      linear-gradient(90deg, rgba(5, 14, 11, 0.42) 0%, rgba(5, 14, 11, 0) 9%, rgba(5, 14, 11, 0) 91%, rgba(5, 14, 11, 0.42) 100%);
+    box-shadow: inset 0 0 44px rgba(4, 14, 11, 0.5);
+  }
+  .flight-fx::before, .flight-fx::after { display: none; }
+  .flight-tag { background: rgba(4, 14, 11, 0.8); }
+  .ch-thumb { filter: none; opacity: 0.72; transition: opacity 0.2s, border-color 0.2s; }
+  .ch:hover .ch-thumb, .ch.on .ch-thumb { filter: none; opacity: 1; }
+}
 @media (prefers-reduced-motion: reduce) {
   .flight-fx::after { display: none; }
   .flight-live i { animation: none; }
@@ -1867,7 +1923,7 @@ body::after {
 
 /* 小屏加载轻量背景 */
 @media (max-width: 640px) {
-  html {
+  html::before {
     background-image:
       linear-gradient(var(--grid) 1px, transparent 1px),
       linear-gradient(90deg, var(--grid) 1px, transparent 1px),
@@ -1931,12 +1987,13 @@ body::after {
   width: 84px;
   height: 84px;
   object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(120, 255, 205, 0.5));
   animation: boot-pulse 1.5s ease-in-out infinite;
 }
 @keyframes boot-pulse {
-  0%, 100% { opacity: 0.26; transform: scale(0.94); filter: drop-shadow(0 0 2px rgba(98, 236, 192, 0.2)); }
-  45% { opacity: 1; transform: scale(1.05); filter: drop-shadow(0 0 22px rgba(120, 255, 205, 0.8)); }
-  55% { opacity: 1; transform: scale(1.02); filter: drop-shadow(0 0 28px rgba(120, 255, 205, 0.9)); }
+  0%, 100% { opacity: 0.26; transform: scale(0.94); }
+  45% { opacity: 1; transform: scale(1.05); }
+  55% { opacity: 1; transform: scale(1.02); }
 }
 @keyframes boot-spin { to { transform: rotate(360deg); } }
 
