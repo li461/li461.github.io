@@ -2307,3 +2307,54 @@ body::after {
   .log-stat .v { font-size: 1.22rem; }
   .log-foot { line-height: 1.7; }
 }
+
+/* ========== 跨年随笔（.festive）：喜庆但克制 ==========
+   全部为静态装饰，无动画/滤镜/毛玻璃，不触性能红线。
+   烟花画布由 main.js 注入，位于背景层(-4/-3)之上、正文之下。 */
+#fw-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+/* 标题下一条短金红渐变线 */
+body.festive .article-head h1 {
+  position: relative;
+  padding-bottom: 14px;
+}
+body.festive .article-head h1::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  bottom: 0;
+  width: 72px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #e05a4e, #d4a24e 70%, transparent);
+}
+
+/* 「多喜乐，长安宁」引用块：朱红边 + 暖色底 + 「喜乐」小印 */
+body.festive .prose blockquote {
+  position: relative;
+  border-left-color: #e05a4e;
+  background: rgba(224, 90, 78, 0.08);
+}
+body.festive .prose blockquote::after {
+  content: "喜乐";
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  writing-mode: vertical-rl;
+  font-size: 12px;
+  line-height: 1;
+  letter-spacing: 3px;
+  padding: 6px 4px 4px;
+  color: #fff;
+  background: #c0392b;
+  border-radius: 3px;
+  transform: rotate(3deg);
+  opacity: 0.88;
+  user-select: none;
+}

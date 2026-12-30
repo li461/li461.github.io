@@ -560,4 +560,106 @@
     if (document.readyState === "complete") kick();
     else window.addEventListener("load", kick, { once: true });
   })();
+
+  /* ---------- 跨年随笔专属：稀疏烟花（喜庆但克制） ----------
+     仅 body.festive（/post/three-years-again.html）挂载；画布在背景层之上、正文之下。
+     性能约定：无绽放时 rAF 完全停转（空闲零开销）；reduced-motion / 省流量 / 2G 不启动；
+     标签页隐藏不发射；小屏减粒子、拉长间隔。 */
+  (function festiveFireworks() {
+    if (!document.body.classList.contains("festive")) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    if (reduce.matches || (conn && (conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "")))) return;
+
+    const cv = document.createElement("canvas");
+    cv.id = "fw-canvas";
+    cv.setAttribute("aria-hidden", "true");
+    document.body.appendChild(cv);
+    const ctx = cv.getContext("2d");
+
+    const small = matchMedia("(max-width: 760px), (hover: none)").matches;
+    const COLORS = ["#e05a4e", "#d4a24e", "#f0c27f"];
+
+    let w = 0, h = 0;
+    const fit = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = innerWidth; h = innerHeight;
+      cv.width = w * dpr; cv.height = h * dpr;
+      cv.style.width = w + "px"; cv.style.height = h + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    fit();
+    addEventListener("resize", fit);
+
+    let parts = [];   // 绽放粒子
+    let shell = null; // 正在升空的弹头
+    let raf = 0;
+
+    const burst = (x, y) => {
+      const n = small ? 14 : 26;
+      const col = COLORS[(Math.random() * COLORS.length) | 0];
+      for (let i = 0; i < n; i++) {
+        const a = (Math.PI * 2 * i) / n + Math.random() * 0.24;
+        const sp = (small ? 1.1 : 1.7) * (0.55 + Math.random() * 0.75);
+        parts.push({
+          x, y, px: x, py: y,
+          vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+          life: 1, decay: 0.011 + Math.random() * 0.008,
+          c: Math.random() < 0.75 ? col : COLORS[(Math.random() * COLORS.length) | 0],
+        });
+      }
+    };
+
+    const tick = () => {
+      raf = 0;
+      ctx.clearRect(0, 0, w, h);
+      // 暗色主题用叠加发光，亮色主题用普通绘制（lighter 在浅底上会泛白）
+      ctx.globalCompositeOperation = document.documentElement.dataset.theme === "light" ? "source-over" : "lighter";
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = "round";
+
+      if (shell) {
+        shell.py = shell.y; shell.px = shell.x;
+        shell.y += shell.vy;
+        ctx.globalAlpha = 0.9;
+        ctx.strokeStyle = "#f0c27f";
+        ctx.beginPath(); ctx.moveTo(shell.px, shell.py); ctx.lineTo(shell.x, shell.y); ctx.stroke();
+        if (shell.y <= shell.targetY) { burst(shell.x, shell.y); shell = null; }
+      }
+
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        p.px = p.x; p.py = p.y;
+        p.x += p.vx; p.y += p.vy;
+        p.vy += 0.028; p.vx *= 0.985; p.vy *= 0.985;
+        p.life -= p.decay;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        ctx.globalAlpha = Math.max(p.life, 0) * 0.85;
+        ctx.strokeStyle = p.c;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(p.x, p.y); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+
+      if (shell || parts.length) raf = requestAnimationFrame(tick);
+      else ctx.clearRect(0, 0, w, h); // 全部落定：画布清空，rAF 停转
+    };
+
+    const launch = () => {
+      if (document.hidden || reduce.matches) return;
+      shell = {
+        x: w * (0.16 + Math.random() * 0.68),
+        y: h + 6,
+        vy: -(9 + Math.random() * 3),
+        targetY: h * (0.14 + Math.random() * 0.24),
+      };
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+
+    const loop = () => {
+      launch();
+      setTimeout(loop, (small ? 9000 : 6000) + Math.random() * 6000);
+    };
+    setTimeout(loop, 2600); // 避开开机动画后再开始
+  })();
 })();
