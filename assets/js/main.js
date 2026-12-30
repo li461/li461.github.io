@@ -592,7 +592,7 @@
     addEventListener("resize", fit);
 
     let parts = [];   // 绽放粒子
-    let shell = null; // 正在升空的弹头
+    let shells = [];  // 升空中的弹头（允许并发，节奏更连贯）
     let raf = 0;
 
     const burst = (x, y) => {
@@ -620,14 +620,15 @@
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      if (shell) {
-        shell.py = shell.y; shell.px = shell.x;
-        shell.y += shell.vy;
+      for (let s = shells.length - 1; s >= 0; s--) {
+        const sh = shells[s];
+        sh.py = sh.y; sh.px = sh.x;
+        sh.y += sh.vy;
         ctx.globalAlpha = 0.95;
         ctx.lineWidth = 2.4;
         ctx.strokeStyle = "#f0c27f";
-        ctx.beginPath(); ctx.moveTo(shell.px, shell.py); ctx.lineTo(shell.x, shell.y); ctx.stroke();
-        if (shell.y <= shell.targetY) { burst(shell.x, shell.y); shell = null; }
+        ctx.beginPath(); ctx.moveTo(sh.px, sh.py); ctx.lineTo(sh.x, sh.y); ctx.stroke();
+        if (sh.y <= sh.targetY) { burst(sh.x, sh.y); shells.splice(s, 1); }
       }
 
       for (let i = parts.length - 1; i >= 0; i--) {
@@ -650,25 +651,25 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
 
-      if (shell || parts.length) raf = requestAnimationFrame(tick);
+      if (shells.length || parts.length) raf = requestAnimationFrame(tick);
       else ctx.clearRect(0, 0, w, h); // 全部落定：画布清空，rAF 停转
     };
 
     const launch = () => {
       if (document.hidden || reduce.matches) return;
-      shell = {
+      shells.push({
         x: w * (0.16 + Math.random() * 0.68),
         y: h + 6,
         vy: -(9 + Math.random() * 3),
         targetY: h * (0.14 + Math.random() * 0.24),
-      };
+      });
       if (!raf) raf = requestAnimationFrame(tick);
     };
 
     const loop = () => {
       launch();
-      setTimeout(loop, (small ? 9000 : 6000) + Math.random() * 6000);
+      setTimeout(loop, (small ? 4500 : 2600) + Math.random() * (small ? 4000 : 3400));
     };
-    setTimeout(loop, 2600); // 避开开机动画后再开始
+    setTimeout(loop, 2200); // 避开开机动画后再开始
   })();
 })();
